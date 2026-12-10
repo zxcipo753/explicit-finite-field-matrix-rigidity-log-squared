@@ -1,0 +1,31 @@
+{
+  "title": "Explicit Finite-Field Matrix Rigidity Beyond the Untouched-Submatrix Barrier",
+  "description": "<p>For every fixed finite field of order <i>q</i> and every sublinear target rank <i>r</i> above a constant multiple of log<sup>2</sup><i>N</i>, we construct an <i>N</i>-by-<i>N</i> matrix in deterministic polynomial time with rank-<i>r</i> rigidity of order at least (<i>N</i><sup>2</sup>/<i>r</i>) log<sup>2</sup>(<i>N</i>/<i>r</i>). This improves the classical one-logarithm bound by a factor of order log(<i>N</i>/<i>r</i>).</p><p>A sparse random combination of columns retains an additive-character correlation after entries change. A complex Johnson bound limits the number of probes near each low-rank output. Multiplicative character sums give a Paley construction below square-root rank. Balanced linear encoders and parity checks extend the argument across the sublinear range. A tensor-power Welch bound matches the order of the error budget certified by this uniform-coherence argument.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-10",
+  "version": "1.0.0",
+  "publisher": "Zenodo",
+  "doi": "10.5281/zenodo.25050725",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485",
+      "affiliations": []
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669",
+      "affiliations": []
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/explicit-finite-field-matrix-rigidity-log-squared/releases/tag/v1.0.0",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

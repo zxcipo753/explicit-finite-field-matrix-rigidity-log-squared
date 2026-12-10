@@ -1,0 +1,795 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.24in,textheight=8.85in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Explicit Finite-Field Matrix Rigidity Beyond the Untouched-Submatrix Barrier},
+  pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\R}{R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\title{Explicit Finite-Field Matrix Rigidity\\Beyond the Untouched-Submatrix Barrier}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\date{December 10, 2026}
+\makeatletter
+\patchcmd{\@maketitle}{\vskip 2em}{\vskip 0pt}{}{}
+\makeatother
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed finite field $\F_q$ and every sublinear target rank $r\ge C_q\log^2 N$,
+we construct in deterministic polynomial time an $N\times N$ matrix requiring
+$\Omega_q((N^2/r)\log^2(N/r))$ entry changes to bring its rank down to $r$.
+The bound gains a factor of order $\log(N/r)$ over the classical
+coding-theoretic estimate. A sparse random column combination retains an additive-character
+correlation with its corrupted image. A Johnson bound limits how many combinations
+can share each low-rank output. Multiplicative character sums supply an elementary
+family below square-root rank. A balanced linear encoder composed with a parity
+check gives the full sublinear range and a single matrix for each fixed polynomial
+range. A tensor-power Welch bound gives a matching upper limit on the error
+budget that this uniform-coherence argument can certify.
+\end{abstract}
+
+\section*{Introduction}
+How many entries of a matrix must change before its columns fit into an
+$r$-dimensional space? For $A\in\F_q^{N\times N}$, write
+\[
+  \R_A^q(r)=\min_{\rank_{\F_q}L\le r}\#\{(x,y):A_{xy}\ne L_{xy}\}.
+\]
+Changes may take arbitrary field values and may concentrate on any rows or
+columns. We fix $q$ and use natural logarithms. Explicit means that a
+deterministic algorithm writes the matrix in polynomial time in $N$, given
+also $r$ for a rank-dependent construction.
+
+Finite-field codes give the classical bound $\Omega((N^2/r)\log(N/r))$
+of Friedman~\cite{friedman} and Pudl\'ak and R\"odl~\cite{pr}. Shokrollahi, Spielman and
+Stemann~\cite{sss} find an untouched square in a Cauchy matrix over a field
+of size at least $2N$. Over a fixed field of square order $q$, they obtain
+a related estimate for algebraic-geometric code matrices when
+$2N/(\sqrt q-1)<r\le N/4$. Theorem~\ref{thm:spectrum} gains a factor of
+order $\log(N/r)$ for every $C_q\log^2 N\le r=o(N)$. At
+$r=\floor{N^{1/3}}$ this raises the guarantee from order $N^{5/3}\log N$
+to order $N^{5/3}\log^2 N$.
+
+An untouched-minor proof has a precise limitation. Mark $m$ independent
+uniform positions. For $s=r+1$, at most $\binom Ns^2\exp(-ms^2/N^2)$ squares
+of side $s$ survive in expectation. At $m=\ceil{3(N^2/s)\log(\ee N/s)}$
+this is less than one, so $m$ marks can meet every such square.
+\newpage
+
+The same loss appears when one uses a single short dependency. If each
+of $k$ selected columns has $O(\delta N)$ changes, their union may occupy
+$O(\delta kN)$ rows. Keeping a positive fraction of rows untouched by this
+estimate requires $\delta k=O(1)$, which at $r\asymp_q k\log(N/k)$ yields
+only the one-logarithm bound. We retain a correlation
+$g=\exp(-\Theta(\delta k))$ even at $\delta k=\Theta(\log(N/k))$.
+A Johnson list bound then costs only $O(\log(1/g))$ in the logarithm of the
+number of distinguishable probes, leaving room for the extra logarithm in
+the error budget.
+
+The closest low-rank results concern the Walsh--Hadamard matrix.
+Alman and Liang~\cite[Corollary~1.5]{al25} obtain an error fraction
+$1/2-N^{-\Omega(1)}$ at rank $c\log N$, for example over $\F_3$.
+Their amplification theorem has a near-half-error hypothesis for Kronecker
+powers~\cite[Theorem~1.7]{al25}. Alman~\cite[Theorem~1]{al26} proves that,
+for $N=2^n$ with $n\ge2000$, more than $N^2/100$ ternary edits are needed
+at rank $\floor{n^2/80}$. His proof already uses random signed column
+sums, additive-character lifts, and a bound on the number of low-rank
+outputs~\cite[Section~3]{al26}. It controls moments of their overlap through the Fourier structure
+of Walsh--Hadamard columns. Here independent Bernoulli supports and uniform
+pairwise coherence give a list bound at a support size matched to $r$.
+Choosing the underlying code for that support size makes the estimate
+effective even when $N/r$ tends to infinity arbitrarily slowly.
+
+The field and the quantifiers matter for comparison. Kashin and
+Razborov~\cite{kr} obtain order $N^2/r$ for real Hadamard rigidity at
+$r\le N/2$. Alon, Panigrahy and Yekhanin~\cite{apy} study, among other
+problems, constructing a point far from a supplied subspace. Here the
+output is a square matrix tested against \emph{every} subspace of the
+specified dimension. Lokam~\cite[Chapter~2]{lokam} and Ramya~\cite{ramya}
+survey the connections among these models. At the lower endpoint our bound
+gives a constant fraction of entries. At $r=\omega(\log^2 N)$ that fraction
+tends to zero. Constant-fraction rigidity beyond quadratic-logarithmic
+rank remains a target in Razborov's communication program~\cite{raz,wunderlich}.
+At fixed positive linear rank, even a superlinear lower bound remains open.
+Valiant's circuit criterion asks for $N^{1+\eta}$ changes for some
+$\eta>0$~\cite{val}.
+
+\section{A sparse probe and a list bound}
+\label{sec:probe}
+Fix a nontrivial additive character $\psi:\F_q\to\C^\times$. A column
+combination is specified by $v\in\F_q^N$, with $\wt(v)$ its number of
+nonzero coordinates. Its phase vector and the sparse coherence of $A$ are
+\[
+ u_A(v)=N^{-1/2}\big(\psi((Av)_x)\big)_{x=1}^N,\qquad
+ \mu_j(A)=\max_{0<\wt(v)\le j}\left|N^{-1}\sum_{x=1}^N\psi((Av)_x)\right|.
+\]
+Use the complex inner product linear in its first argument. Then
+$\ip{u_A(v)}{u_A(w)}$ is the character average on $A(v-w)$.
+The maximization includes arbitrary nonzero field coefficients. Rescaling
+all probe coefficients permutes them, so the choice among nontrivial
+additive characters does not change $\mu_j$.
+
+\begin{theorem}[Bernoulli probe and Johnson bound]\label{thm:probe}
+Let $1\le k\le N/4$. Suppose $L$ differs from $A$ in $\delta N^2$ entries,
+and put $g=\exp(-3\delta k/2)$. If $2\ee^{-k/16}\le g/2$ and
+$\mu_{2k}(A)\le g^2/32$, there is an integer $s\in[k/4,k]$ for which
+\begin{equation}\label{eq:count}
+ q^{\rank L}\ \ge\ \binom Ns(q-1)^s\,g^3/128 .
+\end{equation}
+The finite rigidity bound and its matched-rank form are
+\eqref{eq:finite} and \eqref{eq:match} below.
+\end{theorem}
+
+\begin{proof}
+Choose each coordinate of $v$ independently, zero with probability
+$1-\rho$, and uniform on $\F_q^\times$ otherwise, where $\rho=k/(2N)$.
+For $z\ne0$, multiplication by $z$ permutes $\F_q^\times$, and
+$\sum_{c\in\F_q}\psi(c)=0$ by translation. Thus
+\[
+   \E\psi(v_yz)=1-\rho-\rho/(q-1)=:a,\qquad \E\psi(v_y0)=1 .
+\]
+Let $D_x$ count the nonzeros in row $x$ of $E=A-L$. Independence along
+each row and convexity of $a^t$ give
+\[
+   H(v)=\operatorname{Re}\ip{u_A(v)}{u_L(v)},\qquad
+   \E H(v)=N^{-1}\sum_x a^{D_x}\ \ge\ a^{\delta N}\ \ge\ g .
+\]
+Indeed $\rho\le1/8$ and $-\log a\le 2\rho/(1-2\rho)\le3\rho$.
+This bound uses only the sum of the row weights.
+
+The support size $S$ is binomial with mean $k/2$. Applying Markov's
+inequality to $\exp(tS)$ at $t=-\log 2$ and $t=\log 2$ bounds the
+probability $h$ of falling outside $[k/4,k]$ by
+$\ee^{-k/16}+\ee^{-k/6}$, since
+$\E\exp(tS)\le\exp((k/2)(\exp(t)-1))$. As $H\le1$ and $h\le g/2$,
+the conditional mean on that interval is at least $(g-h)/(1-h)\ge g/2$.
+Some integer $s$ in the interval therefore has conditional mean at least
+$g/2$. Given weight $s$, every label in $W_s=\{v:\wt(v)=s\}$ has the
+same probability. If a fraction $\alpha$ of these labels satisfies
+$H(v)\ge g/4$, then $g/2\le\alpha+(1-\alpha)g/4$, so $\alpha\ge g/4$.
+
+For distinct labels of weight $s$, the difference has weight at most $2k$.
+Write $\mu=\mu_{2k}(A)$. For a fixed unit vector $z$ and a real threshold
+$t\ge0$, let $u_1,\ldots,u_J$ be the phase vectors of labels satisfying
+$\operatorname{Re}\ip{u_i}{z}\ge t$. Projection on $z$, followed by expansion
+of the squared norm, gives the complex Johnson inequality
+\begin{equation}\label{eq:johnson}
+  J^2t^2\ \le\ \left\|\sum_{i=1}^J u_i\right\|^2
+  \ \le\ J+J(J-1)\mu .
+\end{equation}
+At $t=g/4$, a nonempty list has size
+$J\le(1-\mu)/(t^2-\mu)\le32/g^2$. Each of the $\alpha|W_s|$ good labels
+belongs to the list centered at its own $u_L(v)$. All such centers come
+from the column space of $L$, so there are at most $q^{\rank L}$ of them.
+Counting the good labels proves \eqref{eq:count}.
+\end{proof}
+
+\paragraph{Finite margins and rank matching.}
+With $F_{N,q}(x)=x\log(N/x)/(8\log q)$, the count \eqref{eq:count}
+gives the finite bound
+\begin{equation}\label{eq:finite}
+ \left.
+ \begin{gathered}
+ b\ge8,\quad \mu_{2k}(A)\le\ee^{-b},\\
+ 16(b+1)\le k\le N/4,\quad r\le F_{N,q}(k)
+ \end{gathered}
+ \right\}\ \Longrightarrow\quad
+ \R_A^q(r)>\frac{N^2b}{6k}.
+\end{equation}
+To prove it, assume $\delta\le b/(6k)$. Then $g\ge\ee^{-b/4}$,
+$2\ee^{-k/16}\le g/4$, and $\ee^{-b}\le g^2/32$. Using
+$\binom Ns\ge(N/s)^s$ in \eqref{eq:count} gives
+\[
+ (\rank L)\log q\ge (k/4)\log(N/k)-3b/4-\log128
+                    >(k/8)\log(N/k).
+\]
+The strict inequality follows from $(k/8)\log(N/k)\ge2(b+1)\log4
+>3b/4+\log128$. Thus $\rank L>r$.
+
+\begin{samepage}
+Suppose $F_{N,q}(1)<r\le F_{N,q}(\floor{N/4})$. Let $k\ge2$ be the
+\emph{least positive integer} with $F_{N,q}(k)\ge r$. It exists in
+$[2,\floor{N/4}]$, and $F_{N,q}(k-1)<r$. The function is increasing
+there, since $(x\log(N/x))'=\log(N/x)-1>0$. Its successive ratio is
+less than $k/(k-1)\le2$. Consequently
+\begin{equation}\label{eq:match}
+ r\le F_{N,q}(k)<2r,\qquad
+ \frac{N^2b}{6k}>\frac{N^2b\log(N/k)}{96r\log q}\qquad(b>0).
+\end{equation}
+\end{samepage}
+This choice couples the support size used for separation to the label
+count needed at rank $r$. An integer binary search finds it by testing
+$N^k\ge k^k q^{8r}$. All integers in this comparison have polynomial
+bit length.
+
+\section{Matrices from multiplicative characters}
+\label{sec:paley}
+Shifts of the quadratic character provide an economical source of nearly
+orthogonal sign vectors. Alon, Goldreich, H{\aa}stad and Peralta used
+this construction for almost $k$-wise independence~\cite{aghp}.
+We use the same character-sum estimate for the differences of two probes.
+For a nonprime alphabet there are two ways to do this. One transfers a
+prime-field rank bound, while the other separates the extension-field
+coefficients within the character sum itself.
+
+\begin{theorem}[Paley constructions]\label{thm:paley}
+Fix $q=p^e$. There are two explicit matrix families over $\F_q$, one with
+entries in the prime subfield, such that for each fixed
+$0<\varepsilon<1/2$ and all sufficiently large integers $N$, each
+$N$-square matrix $A$ satisfies, simultaneously,
+\[
+ \R_A^q(r)\ \gg_{q,\varepsilon}\ \frac{N^2\log^2 N}{r}
+ \qquad(C_q\log^2 N\le r\le N^{1/2-\varepsilon}).
+\]
+When $N$ is an odd prime, the binary matrix
+$P_{xy}=\mathbf 1_{\{x+y\text{ is a quadratic nonresidue in }\F_N\}}$
+has entries computable in $\operatorname{poly}(\log N)$ bit operations.
+For $n=\log_2 N\ge128$ and $r=\floor{N^{1/8}}$, it satisfies
+\begin{equation}\label{eq:paleyprime}
+  \R_P^2(r)>\frac{\log 2}{512}\,\frac{N^2n^2}{r}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Choose a fixed prime $\ell\ne p$, put $B=\ell^{p-1}$, and let $Q$ be
+the largest power of $B$ at most $N$. Then $N/B<Q\le N$ and $p\mid Q-1$.
+Take a multiplicative character $\chi$ of order $p$ on $\F_Q$ and put
+$\omega=\exp(2\pi i/p)$. For $z\ne0$ write $\chi(z)=\omega^{h(z)}$,
+with $h(z)\in\F_p$, and set $h(0)=0$. We use the classical multiplicative
+Weil bound~\cite[Theorem~5.41]{ln}. If a monic polynomial $f$ has $D$
+distinct geometric roots and is not a $p$-th power over the algebraic
+closure, then, with $\chi(0)=0$,
+\[
+  \left|\sum_{x\in\F_Q}\chi(f(x))\right|\le(D-1)\sqrt Q .
+\]
+
+First take $A^0_{xy}=h(x+y)$ on a full $Q$-square. For a probe with $w$
+nonzero prime-field coefficients, lift its coefficients to integers
+$c_y\in\{1,\ldots,p-1\}$. The polynomial
+$f(X)=\prod_y(X+y)^{c_y}$ has $w$ distinct roots, each of multiplicity
+strictly between $0$ and $p$. Its character agrees with
+$\omega^{(A^0v)_x}$ except at these roots. At each root the latter
+has modulus one and the former vanishes. Thus, over $\F_p$ on the
+unpadded square,
+\begin{equation}\label{eq:paleybias}
+ \mu_{2k}(A^0)\le\frac{(2k-1)\sqrt Q+2k}{Q}
+                  \le\frac{4k}{\sqrt Q}.
+\end{equation}
+
+To transfer rigidity, choose an $\F_p$-linear functional
+$\pi:\F_q\to\F_p$ fixing $1$, for instance a coordinate in a basis
+starting with $1$. For $L=UV$ of inner dimension $r$ over $\F_q$,
+write $V=\sum_{j=1}^e\gamma_j V_j$ in a prime-field basis. Applying
+$\pi$ entrywise gives
+\[
+   \pi(L)=\sum_{j=1}^e\pi(\gamma_jU)V_j,\qquad
+   \R_{A^0}^q(r)\ge\R_{A^0}^p(er).
+\]
+Indeed the rank of $\pi(L)$ over $\F_p$ is at most $er$, and $\pi$
+preserves every agreement with $A^0$. The role of the projection is
+visible on a single column. If $e>1$, the functional $c\mapsto\Tr(\lambda c)$
+for a nontrivial additive character has a nonzero element in its
+kernel. Using that coefficient on a single prime-subfield column gives
+character average one.
+
+For the second design, take distinct monic irreducible quadratics
+$H_{yj}$ over $\F_Q$, one for every $y\in\F_Q$ and $1\le j\le e$.
+There are $(Q^2-Q)/2$ such quadratics, enough for all large $Q$.
+Using a basis $\gamma_1,\ldots,\gamma_e$ of $\F_q$ over $\F_p$, put
+\[
+    A^1_{xy}=\sum_{j=1}^e\gamma_j h(H_{yj}(x)).
+\]
+Write $\psi(z)=\omega^{\Tr(\lambda z)}$ with $\lambda\ne0$, where
+$\Tr$ is the trace to $\F_p$. The trace polynomial is nonzero and has
+degree $p^{e-1}<q$. Thus $z\mapsto\Tr(\lambda c_yz)$ is a nonzero
+functional whenever $c_y\ne0$, and it is nonzero on some $\gamma_j$.
+In the character sum for $w$ active columns, raise each $H_{yj}$
+to the representative in $\{0,\ldots,p-1\}$ of
+$\Tr(\lambda c_y\gamma_j)$. Among the retained factors at least one
+has positive exponent. Distinct irreducible quadratics have disjoint
+pairs of simple geometric roots, so the product is not a $p$-th power.
+It has at most $2ew$ geometric roots and no rational root. The same
+Weil bound now gives $\mu_{2k}(A^1)\le4ek/\sqrt Q$ over $\F_q$ on the
+unpadded square.
+
+Put $K=\floor{Q^{1/2-\varepsilon}}$ and $b=(\varepsilon/2)\log Q$.
+Both bias bounds are at most $\exp(-b)$ for $k\le K$ and all large $Q$,
+in their respective fields. In the first construction match $er$ over
+$\F_p$, and in the second match $r$ over $\F_q$. In both cases the
+upper target is below $F_{Q,p}(K)$ or $F_{Q,q}(K)$, respectively, since
+$Q>N/B$ and $F_{Q,q}(K)/K$ grows as a positive multiple of $\log Q$.
+The matched $k$ satisfies $k\ge8r\log p/\log Q$ and hence
+$k\ge16(b+1)$ for $C_q$ sufficiently large. As
+$\log(Q/k)\ge(1/2+\varepsilon)\log Q$, \eqref{eq:finite}
+and \eqref{eq:match} give the asserted bounds on the field square.
+Adjoin zero rows and columns to reach size $N$. Restricting any
+approximant to the $Q$-square can only decrease its rank and its error
+count. This transfers the rigidity bound to every large integer $N$.
+A zero column can itself have coherence one, so the bias estimates above
+are specifically estimates before padding.
+
+All field choices here take polynomial time. One can enumerate monic
+polynomials of the requisite degree and test irreducibility, enumerate
+powers to find a generator of $\F_Q^\times$, and tabulate $h$ by reducing
+its power indices modulo $p$. Quadratics can be tested for a root by
+enumeration. The fields and tables have polynomial size for fixed $q$.
+
+Finally consider the binary matrix at an odd prime $N$. Euler's criterion
+computes each entry by modular powering, with zero assigned entry zero.
+Use \eqref{eq:paleybias} with $Q=N$ and take
+$k=\ceil{10r/n}$ and $b=(\log N)/4$. For $n\ge128$,
+$2^{n/8}/n^2$ is increasing and is $4$ at $128$. In particular
+$r\ge n^2$ and
+\[
+   10n\le k\le11r/n\le r\le N^{1/8},\qquad
+   \mu_{2k}(P)\le4N^{-3/8}\le\exp(-b).
+\]
+These inequalities give $b\ge8$ and $k\ge16(b+1)$. Furthermore
+$F_{N,2}(k)\ge7kn/64\ge r$. Formula \eqref{eq:finite} gives
+$\R_P^2(r)>N^2\log N/(24k)$, which implies \eqref{eq:paleyprime}.
+\end{proof}
+
+\section{A balanced encoder and a parity check}
+\label{sec:codes}
+The character-sum estimate deteriorates when the number of chosen
+columns approaches $\sqrt N$. To treat larger supports, factor the
+matrix as $A=GM$. The first map $M$ sends every short nonzero input to a
+nonzero syndrome. The second map $G$ sends every nonzero syndrome to a
+word with small character average. The row count of $M$ becomes
+the message dimension of $G$, so a parity check with few rows directly
+improves the bias.
+
+\begin{theorem}[Two linear maps]\label{thm:codes}
+Fix $q$ and let $a=\ceil{\log_q N}$. For $a\le m=o(N)$ there is an
+explicit $N\times m$ matrix $G$ over $\F_q$ such that, for every nonzero
+$z\in\F_q^m$ and every nontrivial additive character $\psi$,
+\begin{equation}\label{eq:balanced}
+ \left|N^{-1}\sum_x\psi((Gz)_x)\right|\ll_q (m/N)^{1/3}.
+\end{equation}
+For any integer $1\le k=o(N)$ there is an explicit $m\times N$ matrix
+$M$ over $\F_q$ such that
+\begin{equation}\label{eq:check}
+  Mv\ne0\quad(0<\wt(v)\le2k),\qquad m/N\ll_q(k/N)^{1/4}.
+\end{equation}
+In particular $A=GM$ satisfies
+$\mu_{2k}(A)\ll_q(k/N)^{1/12}$. A simpler choice for $M$ has $2ka$
+rows, or $k\ceil{\log_2(N+1)}$ rows in the binary case.
+\end{theorem}
+
+\begin{proof}
+\emph{The balanced map.}
+Identify $\F_{q^a}$ with $\F_q^a$ in a fixed basis. A message of length
+$m$, with at most $a-1$ zero coordinates appended, gives the $d$
+coefficients of a polynomial of degree $<d$, where $d=\ceil{m/a}$.
+Evaluate it at $T$ distinct points of $\F_{q^a}$, with $d\le T\le N$.
+We will use the same inner linear map of length $h=\floor{N/T}$ on all
+$T$ evaluation symbols. The choice of $T$ balances two losses, the
+number of zero evaluations and the bias within a nonzero block.
+
+For the inner map put $H=(a+2)\ceil{\log_2 q}$ and
+$u=\ceil{\sqrt{hH}}$. Choose $h$ rows from $\F_q^a$. For every
+$z\in\F_q^a\setminus\{0\}$ and $v\in\F_q$, require that at most
+$h/q+u$ rows have dot product $v$ with $z$. Under independent uniform
+row choices these hits are independent Bernoulli variables of mean
+$1/q$, since a nonzero linear functional has equal-sized fibers.
+The one-sided Hoeffding bound for their sum is $\exp(-2u^2/h)$.
+Indeed, for one hit $B$ the centered log moment generating function
+has value and derivative zero at the origin and second derivative at
+most $1/4$, the variance of a Bernoulli variable under an exponential
+tilt. Applying Markov's inequality with parameter $4u/h$ gives the
+bound. The expected number of failed requirements is at most
+\[
+   (q^a-1)q\exp(-2u^2/h)<q^{a+1}\exp(-2H)<1.
+\]
+
+Fix the rows successively. After trying a candidate row, suppose the
+fixed prefix has $c$ hits for $(z,v)$ and $t$ rows remain. The exact
+conditional probability that this requirement fails is
+\begin{equation}\label{eq:integer}
+ q^{-t}\!\!\sum_{\substack{0\le i\le t\\
+                  i\ge\floor{h/q+u}+1-c}}
+          \binom ti(q-1)^{t-i}.
+\end{equation}
+Sum the integer numerators over all $(z,v)$ and take a candidate row
+minimizing the sum, including the zero row among the candidates.
+Their average conditional expectation is the expectation before
+fixing this row. It stays below one until it is an integer, hence zero.
+There are $q^a<qN$ candidates per stage and fewer than $q^{a+1}$
+requirements. Each total numerator has $O((t+a+1)\log q)$ bits.
+For any nonzero $z$ the sum of the positive deviations of its symbol
+frequencies above $1/q$ is at most $qu/h$. The negative deviations
+have the same total magnitude. Since the uniform character average
+vanishes, the inner bias is at most $2qu/h$ for every $\psi$ in the
+theorem.
+
+The outer evaluation map is a Reed--Solomon encoder. A nonzero message
+polynomial has at most $d-1$ zero evaluations, where the character can
+contribute one throughout the block. Append $N-Th$ zero coordinates
+after concatenation. At the actual length $N$ the bias is at most
+\begin{equation}\label{eq:resize}
+  \frac{d-1}{T}+\frac{2qu}{h}+\frac{N-Th}{N}.
+\end{equation}
+Take $T=\ceil{(d^2N/H)^{1/3}}$ restricted to $[d,N]$.
+For $T_0=(d^2N/H)^{1/3}$, we have $dH=O_q(m)=o(N)$,
+$T_0/d=(N/(dH))^{1/3}\to\infty$, $T_0\to\infty$, and $T_0=o(N)$.
+Thus $h\asymp N/T_0$ eventually, and both $d/T$ and $\sqrt{H/h}$
+are $O((dH/N)^{1/3})$. Rounding $u$ costs at most $1/h$ in $u/h$,
+and the padding contributes less than $T/N\le1/h$. This proves
+\eqref{eq:balanced}. Encoding the $m$ basis messages writes the desired
+matrix. It is injective once its bias bound is less than one.
+
+\emph{Short syndromes.}
+For the simpler parity check choose $N$ distinct $y\in\F_{q^a}$ and put
+the column $(1,y,\ldots,y^{2k-1})^{\mathsf T}$ at $y$, expanding each
+entry in the base-field basis. On any $w\le 2k$ locations the first
+$w$ equations form a nonsingular Vandermonde system. In the binary case
+take instead $a'=\ceil{\log_2(N+1)}$ and distinct \emph{nonzero}
+$y\in\F_{2^{a'}}$. Keep the $k$ odd powers from $1$ to $2k-1$.
+If all these syndromes vanish for binary coefficients, successive
+squaring supplies every even power through $2k$. The power equations
+from $1$ through $w$ on $w$ locations give a Vandermonde matrix times
+an invertible diagonal matrix. This shortened binary BCH check has
+$ka'$ rows.
+
+To obtain \eqref{eq:check} write $x=k/N$ and $L=\ceil{\log_2 N}$.
+When $kL^2\le N$, the simple check suffices, since
+$m/N=O_q(xL)=O_q(\sqrt x)$. Otherwise put $\eta=2\sqrt x$,
+let $h$ be the least integer with $q^h\ge N^4$, and put
+$T=\floor{N/h}$. Here $\eta\to0$ and $\eta>2/L$. We build a high-rate
+code of length $N$ whose nonzero words all have weight greater than
+$2k$, and take its parity check.
+
+Let $V$ be the number of nonzero words in $\F_q^h$ of weight at most
+$\floor{\eta h}$. If $V=0$ take $j=0$. Otherwise take
+$j=\ceil{\log_q V}+1$ check rows. For any remaining collection of
+short nonzero words, a uniform new check row keeps on average exactly
+$1/q$ of them in its kernel. Enumerate the rows and choose one
+minimizing the number of survivors. After $j$ choices at most
+$V/q^j<1$ remain. For $0<z\le1$, the weight enumerator gives
+\[
+   1+V\le z^{-\eta h}(1+(q-1)z)^h .
+\]
+Each word counted on the left, including zero, contributes at least
+$z^{\eta h}$ before division by that factor. Taking $z=\eta$ gives
+$j=O_q(h\eta\log(\ee/\eta)+1)$ and hence $j<h/2$ eventually.
+Choose a subcode of the kernel of dimension exactly $h-j$. It has
+distance greater than $\eta h$.
+
+Over $\F_{q^{h-j}}$ use an outer Reed--Solomon code on $T$ points
+of dimension $T-\ceil{\eta T}+1$. The dimension is positive for large
+$N$, and $q^{h-j}\ge q^{h/2}\ge N^2\ge T$. Express each symbol as
+an inner message. Any nonzero outer word has at least $\ceil{\eta T}$
+nonzero blocks. After concatenation and zero padding to $N$, its weight
+is strictly greater than
+\[
+    \eta^2 Th=4k(Th/N)>2k
+\]
+eventually, since $N-Th<h$. The redundancy, including the padding, is
+\[
+     (N-Th)+Tj+(h-j)(\ceil{\eta T}-1).
+\]
+Dividing by $N$ bounds this by $h/N+j/h+\eta$. Here $1/h$ and
+$h/N$ are $O_q(\eta)$ and $\eta\log(\ee/\eta)=O(\sqrt\eta)$.
+This proves \eqref{eq:check}. A base-field generator of the
+concatenated code gives its parity check by Gaussian elimination.
+
+The greedy search enumerates at most $q^h<qN^4$ words and as many
+candidate rows per step. All extension fields used above have polynomial
+size. The algorithm uses integers throughout. Logarithmic ceilings
+are found by powering the base, the ceiling for $T_0$ by comparing
+$HT^3$ with $d^2N$, and the remaining square-root roundings by
+squaring nonnegative integers. In particular the inner weight cutoff
+compares $Ni^2$ with $4kh^2$, and the outer distance uses $4kT^2$
+in the same way.
+
+Finally the syndromes of zero and the $N(q-1)$ singletons are distinct
+under \eqref{eq:check}, since their nonzero differences have weight at
+most two. Thus $m\ge a$. Applying \eqref{eq:balanced} to the nonzero
+syndromes $Mv$ proves the assertion for $GM$. More generally any
+check detecting all weights up to $2K$ gives the same bias as $G$
+at every weight up to $2K$.
+\end{proof}
+
+For binary balanced codes, Ta-Shma obtains the sharper rate versus
+bias exponent $2+o(1)$~\cite{tashma}. Here a positive power of $m/N$
+suffices. The estimate \eqref{eq:resize} also controls the length
+adjustment for every prescribed $N$ over the given field.
+
+\section{Matching the target rank}
+\label{sec:ranks}
+At rank $r$ the probe must distinguish more than $q^r$ labels.
+At weight $k\le N/4$, the logarithm of the number of labels is of order
+$k\log(N/k)$ for fixed $q$. Matching this quantity to $r\log q$ selects
+the support size for the parity check. The logarithm of the
+reciprocal bias then supplies the second factor of $\log(N/r)$.
+
+\begin{theorem}[Sublinear ranks]\label{thm:spectrum}
+For every fixed $q$ there is a deterministic polynomial-time
+construction from $(N,r)$ with the following property. Along every
+sequence $C_q\log^2 N\le r=o(N)$, its output satisfies
+\begin{equation}\label{eq:spectrum}
+   \R_{A(N,r)}^q(r)\ \gg_q\ \frac{N^2}{r}\log^2(N/r).
+\end{equation}
+Fix also $0<\varepsilon<1$ and $C>0$. There is a single explicit
+family $A_N$ such that, simultaneously for all sufficiently large $N$,
+\begin{align}
+ \R_{A_N}^q(r)&\gg_q \varepsilon^2\,\frac{N^2\log^2 N}{r}
+       &&(C_q\log^2 N\le r\le N^{1-\varepsilon}),\label{eq:simul}\\
+ \R_{A_N}^q(r)&\gg_{q,C} \frac{N^2}{r}\log^2(N/r)
+       &&(r_0\le r\le r_*),\label{eq:quasi}
+\end{align}
+where $r_0=\floor{N/(\log N)^C}$ and
+$r_*=\floor{F_{N,q}(r_0)}\asymp_{q,C}N\log\log N/(\log N)^C$.
+\end{theorem}
+
+\begin{proof}
+For \eqref{eq:spectrum}, take the least positive $k$ with
+$F_{N,q}(k)\ge r$. Since $F_{N,q}(1)=O_q(\log N)$ and
+$F_{N,q}(\floor{N/4})\asymp_q N$, the match in \eqref{eq:match}
+exists with $2\le k\le N/4$ eventually. That formula gives
+$k=O_q(r)=o(N)$ and $r\asymp_q k\log(N/k)$. Theorem~\ref{thm:codes}
+with this value of $k$ gives $\mu_{2k}\ll_q(k/N)^{1/12}$, which is at
+most $(k/N)^{1/13}$ eventually. Take $b=\log(N/k)/13$. We have
+$b\to\infty$ and
+\[
+   k\ge\frac{8r\log q}{\log N}\ge8C_q(\log q)\log N\ge16(b+1)
+\]
+for a sufficiently large choice of $C_q$. Moreover
+\[
+  \log(N/r)=\log(N/k)-\log\log(N/k)+O_q(1)\sim\log(N/k).
+\]
+Substitution into \eqref{eq:finite} and \eqref{eq:match} proves
+\eqref{eq:spectrum}. The construction takes the integer $r$ as input.
+On inputs with $N<8$, $r\notin[1,N]$, no match in \eqref{eq:match},
+or infeasible integer code dimensions, its output is the zero square.
+The estimates above exclude these cases eventually throughout the stated range.
+
+For the simultaneous assertions let $n=\floor{N/2}$ and reserve one
+$n$-square block for each range. Choose rational $\alpha,\gamma$ with
+$\varepsilon/2<\alpha<\varepsilon$ and $C/2<\gamma<C$. In the first
+block put $K=\floor{n^{1-\alpha}}$ and use the simpler parity check of
+Theorem~\ref{thm:codes}. With $m=O_q(K\log n)$ the same balanced matrix
+works for every support of weight at most $2K$, with bias at most
+\[
+  O_q\bigl(n^{-\alpha/3}(\log n)^{1/3}\bigr)\le n^{-\alpha/4}
+\]
+eventually. Take $b=(\alpha/4)\log n$. For every $r$ in
+\eqref{eq:simul} the least matched $k$ in dimension $n$ is at most
+$K$, since $F_{n,q}(K)>N^{1-\varepsilon}$ eventually. The lower bound
+on $r$ again gives $k\ge16(b+1)$. Also $\log(n/k)\ge\alpha\log n$.
+Equation \eqref{eq:match} therefore yields \eqref{eq:simul} on this
+block, with $n\asymp N$ and $\alpha>\varepsilon/2$.
+
+In the second block set $L=\ceil{\log_2 n}$ and
+$K=\floor{n/L^\gamma}$. The high-rate check \eqref{eq:check} and the
+balanced encoder give $\mu_{2K}\le(K/n)^{1/13}$ eventually.
+Here $b=\log(n/K)/13\asymp_C\log\log N$. Since $\gamma<C$,
+\[
+ F_{n,q}(K)\asymp_{q,\gamma}
+ \frac{n\log\log n}{(\log n)^\gamma}>r_*
+\]
+eventually. Match any $r_0\le r\le r_*$ to its least $k\le K$ in this
+block. The inequality $k\ge8r_0\log q/\log n$ gives the lower margin
+$16(b+1)$. On this interval $\log(N/r)\sim C\log\log N$ uniformly,
+whereas $\log(n/k)\ge\log(n/K)\sim\gamma\log\log N$.
+Equations \eqref{eq:finite} and \eqref{eq:match} prove \eqref{eq:quasi}.
+At either endpoint, the gain over $(N^2/r)\log(N/r)$ is a factor
+of at least order $\log\log N$.
+When $C>1$ one can also use the simple check here by taking
+$\max\{1,C/2\}<\gamma<C$. Then $m/n=O_q((\log n)^{1-\gamma})$,
+which still gives $b$ of order $\log\log N$.
+
+Place the two blocks on the diagonal of an $N$-square matrix and set
+the other entries to zero. Restriction to the relevant block takes any
+rank-$r$ approximant to a matrix of rank at most $r$. Its errors there
+are among its errors on the full square. This proves both assertions
+for the same $A_N$. The rational exponents ensure that $K$ in either
+block can be found by integer power comparisons, even when the
+prescribed $\varepsilon$ or $C$ is irrational.
+\end{proof}
+
+\section{The limit of the uniform-coherence estimate}
+\label{sec:welch}
+The $\binom Nk$ probes with unit coefficients on a $k$-subset already
+give as many unit vectors in $\C^N$. Applied to their tensor powers,
+the Welch bound~\cite{welch} limits the possible gain in \eqref{eq:spectrum}.
+
+\begin{theorem}[A ceiling for the probe bound]\label{thm:welch}
+For every $A\in\F_q^{N\times N}$ and $32\le k\le N/4$,
+\begin{equation}\label{eq:welch}
+   \mu_{2k}(A)\ge\sqrt{\frac{k}{128\ee N}}.
+\end{equation}
+Suppose the coherence test and label count of Theorem~\ref{thm:probe}
+certify rank greater than $r\ge1$ at error fraction $\delta$, using
+$g=\exp(-3\delta k/2)$ or the uniform Jensen bound
+$(1-\rho q/(q-1))^{\delta N}$. Then
+\begin{equation}\label{eq:ceiling}
+   \delta N^2\ll_q\frac{N^2}{r}\log^2(\ee N/r).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take the $D=\binom Nk$ phase vectors from the all-one choices of
+coefficients on $k$-subsets. Two distinct labels have nonzero
+difference of weight at most $2k$. Put $d=\floor{k/16}$, so
+$k/32\le d\le k/16$, and take the $d$-fold tensor power of each
+vector. These complex unit vectors lie in the symmetric tensor space
+of dimension $J=\binom{N+d-1}{d}$, with pairwise absolute inner
+products at most $\mu_{2k}(A)^d$. Writing $t=N/k\ge4$ gives
+\[
+  J\le \left(\frac{\ee(N+d-1)}d\right)^d
+    \le (64\ee t)^d\le t^{k/2}\le\sqrt D .
+\]
+Indeed $64\ee\le t^7$, and $\binom Nk\ge t^k$. The Gram matrix has
+trace $D$ and at most $J$ nonzero eigenvalues. By Cauchy--Schwarz
+its squared Frobenius norm is at least $D^2/J$. Summing its squared
+entries also bounds the norm squared above by
+$D+D(D-1)\mu_{2k}(A)^{2d}$. Hence
+\[
+  \mu_{2k}(A)^{2d}\ge\frac{D-J}{J(D-1)}\ge\frac1{2J},
+\]
+where $J\le\sqrt D\le(D+1)/2$. Taking $d$-th roots and using
+$2^{-1/d}\ge1/2$ proves \eqref{eq:welch}. For $1\le k<32$, applying
+the same Gram calculation directly to the empty label and $N$ singleton
+labels gives $\mu_{2k}(A)\ge1/N$. Throughout $1\le k\le N/4$ this means
+$\log(1/\mu_{2k}(A))=O(\log(\ee N/k))$.
+
+The test $\mu_{2k}(A)\le g^2/32$ with $g=\exp(-3\delta k/2)$ requires
+$\delta k=O(\log(1/\mu_{2k}(A)))$. The sharper uniform signal in the
+statement also satisfies
+$(1-\rho q/(q-1))^{\delta N}\le\exp(-\delta k/2)$, which gives the
+same necessary condition. The count \eqref{eq:count} uses at most
+$\binom Ns(q-1)^s$ labels at some $s\le k$. Its logarithm is at most
+$k\log(\ee(q-1)N/k)$, so forcing rank greater than $r$ through this
+count requires $r=O_q(k\log(\ee N/k))$. Put $w=N/r\ge1$. Then
+\[
+    t=O_q(w\log(\ee t)).
+\]
+First $\log(\ee t)=O(\sqrt t)$ gives $t=O_q(w^2)$. Substituting back
+gives $t=O_q(w\log(\ee w))$. Combining this with
+$\delta N^2=O(Nt\log(\ee t))$ proves \eqref{eq:ceiling}.
+\end{proof}
+
+At error fraction $\delta>0$, the certified rank therefore satisfies
+\[
+  r\ll_q\min\{N,\delta^{-1}\log^2(\ee+N\delta)\}.
+\]
+For $r\le1/\delta$ the bound is immediate, and for $r>1/\delta$ one
+substitutes $N/r<N\delta$ in \eqref{eq:ceiling}.
+The Paley estimate \eqref{eq:paleybias} on full odd prime squares,
+already at $k=2$, rules out a universal coherence lower bound of order
+$\sqrt{k\log(N/k)/N}$.
+
+The ceiling concerns the uniform signal and the single list count.
+Estimates that use the actual distribution of row errors or joint
+information from several probes fall outside its hypotheses. At a
+fixed positive linear rank \eqref{eq:ceiling} allows only $O_q(N)$
+certified errors. The matrices $GM$ used for the sublinear construction
+also have rank at most $m=o(N)$, so their rigidity at a fixed positive
+linear rank eventually vanishes.
+
+\paragraph{Computational checks.}
+The companion script \texttt{verify.py} checks finite probe distributions,
+Johnson lists and binomial tails by exact arithmetic. It enumerates the
+character fibers for all nonzero multipliers and nontrivial characters
+in $\F_4,\F_8,\F_9$. Small examples test Paley sums with the root correction,
+products $GM$, and the parity check of a greedy binary code concatenated
+with a Reed--Solomon code over $\F_8$. The large-$N$ margin checks use
+floating-point arithmetic. The asymptotic bounds follow from the proofs above.
+
+\clearpage
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the problem, directed the proof strategy, and take responsibility for the content of the paper.
+AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begingroup\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+
+\bibitem{al26}
+J. Alman,
+Superlogarithmic-rank matrix rigidity for the Walsh--Hadamard transform,
+preprint (2026), \href{https://arxiv.org/abs/2608.06592}{arXiv:2608.06592}.
+
+\bibitem{al25}
+J. Alman and J. Liang,
+\doi{10.1145/3717823.3718287}{Low rank matrix rigidity: tight lower
+bounds and hardness amplification}, in \emph{Proceedings of the 57th
+Annual ACM Symposium on Theory of Computing} (2025), 1383--1394.
+\href{https://arxiv.org/abs/2502.19580}{arXiv:2502.19580}.
+
+\bibitem{aghp}
+N. Alon, O. Goldreich, J. H{\aa}stad and R. Peralta,
+\doi{10.1002/rsa.3240030308}{Simple constructions of almost $k$-wise
+independent random variables}, \emph{Random Structures Algorithms}
+\textbf{3} (1992), no.~3, 289--304.
+
+\bibitem{apy}
+N. Alon, R. Panigrahy and S. Yekhanin,
+\doi{10.1007/978-3-642-03685-9_26}{Deterministic approximation algorithms
+for the nearest codeword problem}, in \emph{Approximation, Randomization,
+and Combinatorial Optimization. Algorithms and Techniques},
+Lecture Notes in Comput. Sci. \textbf{5687}, Springer, 2009, 339--351.
+
+\bibitem{friedman}
+J. Friedman, \doi{10.1007/BF01303207}{A note on matrix rigidity},
+\emph{Combinatorica} \textbf{13} (1993), no.~2, 235--239.
+
+\bibitem{kr}
+B. S. Kashin and A. A. Razborov,
+\doi{10.1007/BF02311250}{Improved lower bounds on the rigidity of
+Hadamard matrices}, \emph{Math. Notes} \textbf{63} (1998),
+no.~4, 471--475.
+
+\bibitem{ln}
+R. Lidl and H. Niederreiter,
+\doi{10.1017/CBO9780511525926}{\emph{Finite Fields}}, second ed.,
+Encyclopedia of Mathematics and its Applications \textbf{20},
+Cambridge University Press, 1997.
+
+\bibitem{lokam}
+S. V. Lokam, \doi{10.1561/0400000011}{Complexity lower bounds using
+linear algebra}, \emph{Found. Trends Theor. Comput. Sci.} \textbf{4}
+(2009), nos.~1--2, 1--155.
+
+\bibitem{pr}
+P. Pudl\'ak and V. R\"odl,
+\doi{10.1016/0012-365X(94)00115-Y}{Some combinatorial-algebraic
+problems from complexity theory}, \emph{Discrete Math.} \textbf{136}
+(1994), nos.~1--3, 253--279.
+
+\bibitem{ramya}
+C. Ramya, \href{https://arxiv.org/abs/2009.09460}{Recent progress
+on matrix rigidity---a survey}, arXiv:2009.09460 (2020).
+
+\bibitem{raz}
+A. A. Razborov, \href{https://people.cs.uchicago.edu/~razborov/files/rigid.pdf}
+{On rigid matrices}, manuscript, 1989.
+
+\bibitem{sss}
+M. A. Shokrollahi, D. A. Spielman and V. Stemann,
+\doi{10.1016/S0020-0190(97)00190-7}{A remark on matrix rigidity},
+\emph{Inform. Process. Lett.} \textbf{64} (1997), no.~6, 283--285.
+
+\bibitem{tashma}
+A. Ta-Shma, \doi{10.1145/3055399.3055408}{Explicit, almost optimal,
+epsilon-balanced codes}, in \emph{Proceedings of the 49th Annual ACM
+SIGACT Symposium on Theory of Computing} (2017), 238--251.
+
+\bibitem{val}
+L. G. Valiant, \doi{10.1007/3-540-08353-7_135}{Graph-theoretic
+arguments in low-level complexity}, in \emph{Mathematical Foundations
+of Computer Science 1977}, Lecture Notes in Comput. Sci.
+\textbf{53}, Springer, 1977, 162--176.
+
+\bibitem{welch}
+L. R. Welch, \doi{10.1109/TIT.1974.1055219}{Lower bounds on the
+maximum cross correlation of signals}, \emph{IEEE Trans. Inform. Theory}
+\textbf{20} (1974), no.~3, 397--399.
+
+\bibitem{wunderlich}
+H. Wunderlich, \doi{10.1007/s00037-011-0021-5}{On a theorem of
+Razborov}, \emph{Comput. Complexity} \textbf{21} (2012), no.~3,
+431--477.
+
+\end{thebibliography}
+\endgroup
+\end{document}

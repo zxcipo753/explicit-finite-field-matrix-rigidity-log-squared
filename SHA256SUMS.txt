@@ -1,0 +1,2 @@
+dc990ff557bd7e3c97eda3b9794deb93bbe8af83938c44ced6b633d655441463  explicit_finite_field_matrix_rigidity_log_squared.pdf
+0d94b0d2ce95f441ca581366d061e902672a012916da4db45db66f06eda110a6  explicit-finite-field-matrix-rigidity-log-squared-v1.0.0.tar.gz
